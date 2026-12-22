@@ -101,7 +101,7 @@ public class AndroidGraphics implements Graphics {
 
     @Override
     public void drawPixmap(Pixmap pixmap, int x, int y, int srcX, int srcY,
-            int srcWidth, int srcHeight) {
+                           int srcWidth, int srcHeight) {
         srcRect.left = srcX;
         srcRect.top = srcY;
         srcRect.right = srcX + srcWidth - 1;
@@ -112,13 +112,21 @@ public class AndroidGraphics implements Graphics {
         dstRect.right = x + srcWidth - 1;
         dstRect.bottom = y + srcHeight - 1;
 
-        canvas.drawBitmap(((AndroidPixmap) pixmap).bitmap, srcRect, dstRect,
-                null);
+        canvas.drawBitmap(((AndroidPixmap) pixmap).bitmap, srcRect, dstRect, null);
     }
-    
+
     @Override
     public void drawPixmap(Pixmap pixmap, int x, int y) {
-        canvas.drawBitmap(((AndroidPixmap)pixmap).bitmap, x, y, null);
+        canvas.drawBitmap(((AndroidPixmap) pixmap).bitmap, x, y, null);
+    }
+
+    @Override
+    public void drawText(String text, float x, float y, float size, int color) {
+        paint.setTextSize(size);
+        paint.setColor(color);
+        paint.setStyle(Style.FILL);
+        paint.setTextAlign(Paint.Align.LEFT);
+        canvas.drawText(text, x, y, paint);
     }
 
     @Override

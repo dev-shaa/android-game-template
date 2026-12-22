@@ -8,6 +8,7 @@ public class Color {
                 ((b & 0xff));
     }
 
+    public static final int WHITE = convert(255, 255, 255, 255);
     public static final int BLACK = convert(0, 0, 0, 255);
     public static final int RED = convert(255, 0, 0, 255);
 

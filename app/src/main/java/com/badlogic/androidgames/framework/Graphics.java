@@ -19,6 +19,8 @@ public interface Graphics {
 
     void drawPixmap(Pixmap pixmap, int x, int y);
 
+    void drawText(String text, float x, float y, float size, int color);
+
     int getWidth();
 
     int getHeight();
