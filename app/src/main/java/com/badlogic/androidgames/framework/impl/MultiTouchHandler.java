@@ -15,19 +15,14 @@ public class MultiTouchHandler implements TouchHandler {
     int[] touchX = new int[20];
     int[] touchY = new int[20];
     Pool<TouchEvent> touchEventPool;
-    List<TouchEvent> touchEvents = new ArrayList<TouchEvent>();
-    List<TouchEvent> touchEventsBuffer = new ArrayList<TouchEvent>();
+    List<TouchEvent> touchEvents = new ArrayList<>();
+    List<TouchEvent> touchEventsBuffer = new ArrayList<>();
     float scaleX;
     float scaleY;
 
     public MultiTouchHandler(View view, float scaleX, float scaleY) {
-        PoolObjectFactory<TouchEvent> factory = new PoolObjectFactory<TouchEvent>() {
-            @Override
-            public TouchEvent createObject() {
-                return new TouchEvent();
-            }
-        };
-        touchEventPool = new Pool<TouchEvent>(factory, 100);
+        PoolObjectFactory<TouchEvent> factory = TouchEvent::new;
+        touchEventPool = new Pool<>(factory, 100);
         view.setOnTouchListener(this);
 
         this.scaleX = scaleX;
@@ -43,49 +38,49 @@ public class MultiTouchHandler implements TouchHandler {
             TouchEvent touchEvent;
 
             switch (action) {
-            case MotionEvent.ACTION_DOWN:
-            case MotionEvent.ACTION_POINTER_DOWN:
-                touchEvent = touchEventPool.newObject();
-                touchEvent.type = TouchEvent.TOUCH_DOWN;
-                touchEvent.pointer = pointerId;
-                touchEvent.x = touchX[pointerId] = (int) (event
-                        .getX(pointerIndex) * scaleX);
-                touchEvent.y = touchY[pointerId] = (int) (event
-                        .getY(pointerIndex) * scaleY);
-                isTouched[pointerId] = true;
-                touchEventsBuffer.add(touchEvent);
-                break;
-
-            case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_POINTER_UP:
-            case MotionEvent.ACTION_CANCEL:
-                touchEvent = touchEventPool.newObject();
-                touchEvent.type = TouchEvent.TOUCH_UP;
-                touchEvent.pointer = pointerId;
-                touchEvent.x = touchX[pointerId] = (int) (event
-                        .getX(pointerIndex) * scaleX);
-                touchEvent.y = touchY[pointerId] = (int) (event
-                        .getY(pointerIndex) * scaleY);
-                isTouched[pointerId] = false;
-                touchEventsBuffer.add(touchEvent);
-                break;
-
-            case MotionEvent.ACTION_MOVE:
-                int pointerCount = event.getPointerCount();
-                for (int i = 0; i < pointerCount; i++) {
-                    pointerIndex = i;
-                    pointerId = event.getPointerId(pointerIndex);
-
+                case MotionEvent.ACTION_DOWN:
+                case MotionEvent.ACTION_POINTER_DOWN:
                     touchEvent = touchEventPool.newObject();
-                    touchEvent.type = TouchEvent.TOUCH_DRAGGED;
+                    touchEvent.type = TouchEvent.TOUCH_DOWN;
                     touchEvent.pointer = pointerId;
                     touchEvent.x = touchX[pointerId] = (int) (event
                             .getX(pointerIndex) * scaleX);
                     touchEvent.y = touchY[pointerId] = (int) (event
                             .getY(pointerIndex) * scaleY);
+                    isTouched[pointerId] = true;
                     touchEventsBuffer.add(touchEvent);
-                }
-                break;
+                    break;
+
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_POINTER_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    touchEvent = touchEventPool.newObject();
+                    touchEvent.type = TouchEvent.TOUCH_UP;
+                    touchEvent.pointer = pointerId;
+                    touchEvent.x = touchX[pointerId] = (int) (event
+                            .getX(pointerIndex) * scaleX);
+                    touchEvent.y = touchY[pointerId] = (int) (event
+                            .getY(pointerIndex) * scaleY);
+                    isTouched[pointerId] = false;
+                    touchEventsBuffer.add(touchEvent);
+                    break;
+
+                case MotionEvent.ACTION_MOVE:
+                    int pointerCount = event.getPointerCount();
+                    for (int i = 0; i < pointerCount; i++) {
+                        pointerIndex = i;
+                        pointerId = event.getPointerId(pointerIndex);
+
+                        touchEvent = touchEventPool.newObject();
+                        touchEvent.type = TouchEvent.TOUCH_DRAGGED;
+                        touchEvent.pointer = pointerId;
+                        touchEvent.x = touchX[pointerId] = (int) (event
+                                .getX(pointerIndex) * scaleX);
+                        touchEvent.y = touchY[pointerId] = (int) (event
+                                .getY(pointerIndex) * scaleY);
+                        touchEventsBuffer.add(touchEvent);
+                    }
+                    break;
             }
 
             return true;
